@@ -49,8 +49,6 @@ a:focus-visible { outline: 3px solid #2c6e8f; outline-offset: 3px; }
 }
 
 .nav a:hover { background: rgb(255 255 255 / 13%); }
-.nav a.nav-feature { background: #deece8; border-color: #deece8; color: var(--ink); }
-.nav a.nav-feature:hover { background: #fff; }
 .header a:focus-visible, .footer a:focus-visible { outline-color: var(--gold); }
 
 .wrap {
