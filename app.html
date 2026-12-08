@@ -1,198 +1,581 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Golf Strokes Tracker</title>
+<link rel="icon" href="assets/img/favicon.ico">
 <style>
-body { font-family: Verdana, Geneva, sans-serif; background: #e9f1f5; color: #12332e; margin: 0; padding: 20px; }
-.box { max-width: 800px; margin: 0 auto; }
-h1, h2 { font-family: Georgia, serif; }
-.tablewrap { overflow-x: auto; }
-table { border-collapse: collapse; background: #fff; width: 100%; }
-th { background: #12332e; color: #f2f6f8; padding: 8px; }
-td { padding: 4px 8px; text-align: center; border-bottom: 1px solid #c9d8de; }
-input[type=number] { width: 55px; padding: 4px; }
-.info input { padding: 5px; margin-right: 10px; }
-.totals { background: #12332e; color: #f2f6f8; padding: 14px 18px; margin-top: 16px; }
-button { background: #2c6e8f; color: #fff; border: 0; padding: 8px 14px; font-size: 1em; cursor: pointer; border-radius: 4px; margin-right: 6px; }
-button.delete { background: #8f2c2c; padding: 4px 8px; }
-.past { background: #fff; border-left: 6px solid #2c6e8f; padding: 10px 14px; margin: 8px 0; }
-a { color: #1d5a78; }
+:root {
+  color-scheme: light;
+  --ink: #12332e;
+  --muted: #526b64;
+  --paper: #fff;
+  --mist: #e9f1f5;
+  --line: #d9e6e2;
+  --accent: #1d5a78;
+  --mint: #edf5ef;
+  --gold: #f4c542;
+  font: 100%/1.5 Verdana, Geneva, sans-serif;
+  color: var(--ink);
+  background: var(--mist);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1, h2 { font-family: Georgia, "Times New Roman", serif; }
+h1 { font-size: clamp(1.85rem, 5vw, 3rem); line-height: 1.08; }
+h2 { font-size: 1.45rem; line-height: 1.2; }
+h3 { font-size: 1rem; }
+a { color: var(--accent); }
+button, input, select { font: inherit; }
+button, input, select { min-height: 44px; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .48; }
+:focus-visible { outline: 3px solid #2c6e8f; outline-offset: 3px; }
+.shell { width: min(100% - 2rem, 68rem); margin-inline: auto; }
+.masthead { background: var(--ink); color: var(--paper); padding: 1rem 0 1.5rem; }
+.masthead a { color: var(--gold); display: inline-block; margin-bottom: .75rem; }
+.masthead a:focus-visible { outline-color: var(--gold); }
+.layout { display: grid; align-items: start; gap: 1rem; padding-block: 1rem 2rem; }
+.card { border: 1px solid var(--line); border-radius: .9rem; background: var(--paper); padding: clamp(1rem, 3vw, 1.5rem); min-width: 0; }
+.sidebar { display: grid; gap: 1rem; min-width: 0; }
+.round-fields, .hole-head, .hole-actions, .history-head, .past-row-head {
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
+}
+.round-fields { padding-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.round-fields label { display: grid; gap: .3rem; font-size: .83rem; font-weight: bold; }
+.round-fields label:first-child { flex: 1 1 12rem; }
+input, select { width: 100%; min-width: 0; border: 1px solid #a2b7b0; border-radius: .45rem; padding: .45rem .6rem; color: var(--ink); background: var(--paper); }
+.hole-head { padding-block: 1rem .65rem; }
+.hole-head p, .muted { color: var(--muted); font-size: .84rem; }
+.hole-head h2 { margin-bottom: .2rem; }
+.hole-head label { display: flex; gap: .5rem; align-items: center; font-weight: bold; }
+.hole-head select { width: auto; min-width: 4.6rem; }
+.progress { display: block; width: 100%; height: .45rem; accent-color: var(--accent); margin-bottom: .8rem; }
+.groups { display: grid; gap: .8rem; }
+fieldset { margin: 0; padding: 0; min-width: 0; border: 0; }
+legend { padding: 0; font-weight: bold; font-size: .94rem; margin-bottom: .35rem; }
+.choice-row { display: grid; grid-template-columns: repeat(var(--choices, 2), minmax(0, 1fr)); gap: .35rem; }
+.choice, .hole-link, .action {
+  border: 1px solid #b7cdc5; border-radius: .5rem; color: var(--ink); background: var(--mint);
+  padding: .35rem; font-weight: bold;
+}
+.choice[aria-pressed="true"], .hole-link[aria-current="step"] {
+  color: var(--paper); background: var(--ink); border-color: var(--ink);
+}
+.choice:hover:not([aria-pressed="true"]):not(:disabled), .hole-link:hover:not([aria-current]) { border-color: var(--accent); background: #e0edf2; }
+.custom { display: flex; gap: .6rem; align-items: center; margin-top: .4rem; font-size: .83rem; }
+.custom input { width: 7rem; }
+.hole-actions { margin-top: 1rem; }
+.action { padding-inline: .75rem; }
+.action.primary { background: var(--accent); border-color: var(--accent); color: white; flex: 1; }
+.status { color: var(--accent); font-size: .85rem; font-weight: bold; margin-top: .55rem; }
+.status:empty { margin-top: 0; }
+.stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; margin-top: .8rem; }
+.stat-grid > div { background: var(--mint); border-radius: .5rem; padding: .55rem .4rem; text-align: center; }
+.stat-grid dt { color: var(--muted); font-size: .72rem; }
+.stat-grid dd { font-size: 1.25rem; font-weight: bold; font-variant-numeric: tabular-nums; }
+.hole-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; margin-top: .8rem; }
+.hole-link { background: var(--paper); font-size: .83rem; }
+.hole-link[data-scored="true"]:not([aria-current]) { background: var(--mint); }
+.hole-link[data-scored="true"]::after { content: " ✓"; }
+.history-head { align-items: start; }
+.history-head p { margin-top: .3rem; }
+.history-head label { display: grid; gap: .25rem; font-size: .81rem; font-weight: bold; }
+.trend { margin: .8rem 0; padding: 0; list-style: none; display: grid; gap: .4rem; }
+.trend li { display: grid; grid-template-columns: minmax(0, 8rem) minmax(2rem, 1fr) 3.25rem; gap: .45rem; align-items: center; font-size: .79rem; }
+.trend-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track { display: block; background: var(--mist); border-radius: .25rem; overflow: hidden; }
+.bar { display: block; height: .62rem; background: var(--accent); }
+.trend-value { text-align: right; font-weight: bold; }
+.past-round { border-top: 1px solid var(--line); margin-top: .65rem; padding-top: .65rem; }
+.past-round h3 { overflow-wrap: anywhere; }
+.past-stats { margin-top: .35rem; font-size: .83rem; color: var(--muted); }
+.delete { border: 0; background: transparent; color: #8f2c2c; text-decoration: underline; font-size: .8rem; padding: 0 .35rem; }
+@media (min-width: 45rem) {
+  .layout { grid-template-columns: minmax(0, 1.4fr) minmax(17rem, 1fr); }
+}
+@media (min-width: 58rem) {
+  .groups { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+  .groups fieldset:first-child { grid-column: 1 / -1; }
+}
 </style>
 </head>
 <body>
-<div class="box">
-<p><a href="scratch.html">Back to Dashboard</a></p>
-<h1>Golf Strokes Tracker</h1>
-<p>Enter each hole as you play, then save the round. Fairway only counts on par 4s and par 5s.</p>
+<header class="masthead">
+  <div class="shell">
+    <a href="scratch.html">← Back to Dashboard</a>
+    <h1>Golf Strokes Tracker</h1>
+  </div>
+</header>
 
-<div class="info">
-  <label>Course: <input type="text" id="course" placeholder="Course name"></label>
-  <label>Date: <input type="date" id="date"></label>
-</div>
-<br>
+<main class="shell layout">
+  <section class="card" aria-labelledby="hole-title">
+    <div class="round-fields">
+      <label>Course <input type="text" id="course" maxlength="120" placeholder="Course name"></label>
+      <label>Date <input type="date" id="date"></label>
+    </div>
+    <div class="hole-head">
+      <div>
+        <h2 id="hole-title" tabindex="-1"></h2>
+        <p id="holes-scored"></p>
+      </div>
+      <label>Par
+        <select id="par">
+          <option value="3">3</option><option value="4">4</option><option value="5">5</option>
+        </select>
+      </label>
+    </div>
+    <progress class="progress" id="progress" max="18" value="0" aria-label="Holes scored"></progress>
+    <div class="groups" id="groups"></div>
+    <div class="hole-actions">
+      <button class="action" type="button" id="previous">← Previous</button>
+      <button class="action primary" type="button" id="finish">Finish hole →</button>
+    </div>
+    <p class="status" id="message" role="status"></p>
+  </section>
 
-<div class="tablewrap">
-<table>
-  <thead>
-    <tr><th>Hole</th><th>Par</th><th>Strokes</th><th>Fairway</th><th>Putts</th><th>Chips</th><th>Penalties</th></tr>
-  </thead>
-  <tbody id="holes"></tbody>
-</table>
-</div>
+  <div class="sidebar">
+    <section class="card" aria-labelledby="round-title">
+      <h2 id="round-title">Round scorecard</h2>
+      <dl class="stat-grid">
+        <div><dt>Strokes</dt><dd id="round-score">—</dd></div>
+        <div><dt>Vs. par</dt><dd id="round-par">—</dd></div>
+        <div><dt>Putts</dt><dd id="round-putts">—</dd></div>
+      </dl>
+      <nav class="hole-grid" id="hole-grid" aria-label="Jump to a hole"></nav>
+      <div class="hole-actions">
+        <button class="action" type="button" id="new-round">Start over</button>
+        <button class="action primary" type="button" id="save">Save round</button>
+      </div>
+    </section>
 
-<div class="totals" id="totals"></div>
-<p>
-  <button id="saveBtn">Save round</button>
-  <button id="newBtn">New round</button>
-  <span id="message" role="status"></span>
-</p>
-
-<h2>Past rounds</h2>
-<div id="past"></div>
-</div>
+    <section class="card" aria-labelledby="history-title">
+      <div class="history-head">
+        <div>
+          <h2 id="history-title">Round history</h2>
+          <p class="muted">Rounds are saved in this browser.</p>
+        </div>
+        <label>Trend
+          <select id="metric">
+            <option value="score">Score</option>
+            <option value="putts">Putts</option>
+            <option value="fairways">Fairways hit %</option>
+            <option value="greens">Greens in regulation %</option>
+            <option value="chips">Chip shots</option>
+            <option value="sand">Greenside sand shots</option>
+            <option value="penalties">Penalties</option>
+          </select>
+        </label>
+      </div>
+      <dl class="stat-grid" id="history-summary" hidden>
+        <div><dt>Rounds</dt><dd id="round-count"></dd></div>
+        <div><dt>Avg. score</dt><dd id="round-average"></dd></div>
+        <div><dt>Best score</dt><dd id="round-best"></dd></div>
+      </dl>
+      <p class="muted" id="trend-caption"></p>
+      <ol class="trend" id="trend" aria-label="Recent round values"></ol>
+      <div id="history"></div>
+    </section>
+  </div>
+</main>
 
 <script>
-// Build the 18 rows of the table
-var body = document.getElementById("holes");
-for (var i = 1; i <= 18; i++) {
-  var row = document.createElement("tr");
-  row.innerHTML =
-    "<td>" + i + "</td>" +
-    "<td><input type='number' class='par' value='4' min='3' max='5'></td>" +
-    "<td><input type='number' class='strokes' min='1' required aria-label='Strokes for hole " + i + "'></td>" +
-    "<td><input type='checkbox' class='fairway'></td>" +
-    "<td><input type='number' class='putts' min='0'></td>" +
-    "<td><input type='number' class='chips' min='0'></td>" +
-    "<td><input type='number' class='penalties' min='0'></td>";
-  body.appendChild(row);
-}
+const HOLE_COUNT = 18;
+const HISTORY_KEY = "golfRounds";
+const DRAFT_KEY = "golfRoundDraft";
+const byId = id => document.getElementById(id);
+const integers = (start, end) => Array.from({ length: end - start + 1 }, (_, index) => start + index);
+const fields = [
+  { key: "strokes", label: "Strokes", options: integers(1, 9), min: 1 },
+  { key: "putts", label: "Putts", options: integers(0, 3), min: 0 },
+  { key: "fairway", label: "Fairway hit", options: [true, false] },
+  { key: "green", label: "Green in regulation", options: [true, false] },
+  { key: "chips", label: "Chip shots", options: integers(0, 3), min: 0 },
+  { key: "sand", label: "Greenside sand shots", options: integers(0, 3), min: 0 },
+  { key: "penalties", label: "Penalties", options: integers(0, 3), min: 0 }
+];
 
-// Add up a column of number boxes (empty boxes count as 0)
-function sumOf(className) {
-  var boxes = document.getElementsByClassName(className);
-  var total = 0;
-  for (var i = 0; i < boxes.length; i++) {
-    total += Number(boxes[i].value) || 0;
-  }
-  return total;
-}
-
-// Work out all the totals for the current scorecard
-function getStats() {
-  var pars = document.getElementsByClassName("par");
-  var strokes = document.getElementsByClassName("strokes");
-  var fairways = document.getElementsByClassName("fairway");
-  var parPlayed = 0, hit = 0, chances = 0;
-  for (var i = 0; i < 18; i++) {
-    // Only count par for holes where I entered strokes, so score vs par stays fair mid-round
-    if (strokes[i].value !== "") { parPlayed += Number(pars[i].value); }
-    if (Number(pars[i].value) >= 4) { chances++; }
-    if (fairways[i].checked && Number(pars[i].value) >= 4) { hit++; }
-  }
-  var total = sumOf("strokes");
-  return {
-    score: total, diff: total - parPlayed, fairwaysHit: hit, fairwayChances: chances,
-    putts: sumOf("putts"), chips: sumOf("chips"), penalties: sumOf("penalties")
-  };
-}
-
-function showDiff(d) { return d > 0 ? "+" + d : d; }
-
-function updateTotals() {
-  var s = getStats();
-  document.getElementById("totals").innerHTML =
-    "<strong>Score:</strong> " + s.score + " (" + showDiff(s.diff) + " vs par)<br>" +
-    "<strong>Fairways:</strong> " + s.fairwaysHit + " of " + s.fairwayChances + "<br>" +
-    "<strong>Putts:</strong> " + s.putts + " | " +
-    "<strong>Chips:</strong> " + s.chips + " | " +
-    "<strong>Penalties:</strong> " + s.penalties;
-}
-
-// ---- Saving past rounds in the browser (localStorage) ----
-function loadRounds() {
+function readStorage(key, fallback) {
   try {
-    return JSON.parse(localStorage.getItem("golfRounds")) || [];
-  } catch (e) {
-    return [];
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
   }
 }
 
-function storeRounds(rounds) {
+function store(key, value) {
   try {
-    localStorage.setItem("golfRounds", JSON.stringify(rounds));
+    localStorage.setItem(key, JSON.stringify(value));
     return true;
-  } catch (e) {
+  } catch {
     return false;
   }
 }
 
-function showPast() {
-  var rounds = loadRounds();
-  var html = "";
-  if (rounds.length === 0) {
-    html = "<p>No saved rounds yet. Finish a round and press Save round.</p>";
+function loadRounds() {
+  const saved = readStorage(HISTORY_KEY, []);
+  return Array.isArray(saved) ? saved : [];
+}
+
+function blankRound() {
+  return {
+    id: globalThis.crypto?.randomUUID?.() || String(Date.now()),
+    course: "", date: "", current: 0,
+    holes: Array.from({ length: HOLE_COUNT }, () => ({ par: 4 }))
+  };
+}
+
+const savedDraft = readStorage(DRAFT_KEY, null);
+let draft = savedDraft?.holes?.length === HOLE_COUNT &&
+  !loadRounds().some(round => round.id && round.id === savedDraft.id) ? savedDraft : blankRound();
+
+const button = (label, className) => {
+  const item = document.createElement("button");
+  item.type = "button";
+  item.className = className;
+  item.textContent = label;
+  return item;
+};
+
+function qualifiedStrokes(hole) {
+  return Number.isSafeInteger(hole.strokes) && hole.strokes > 0;
+}
+
+function statsFor(holes) {
+  const scored = holes.filter(qualifiedStrokes);
+  const sum = key => scored.reduce((sum, hole) => sum + (hole[key] ?? 0), 0);
+  const fairways = scored.filter(hole => hole.par >= 4 && typeof hole.fairway === "boolean");
+  const greens = scored.filter(hole => typeof hole.green === "boolean");
+  return {
+    score: sum("strokes"),
+    diff: sum("strokes") - sum("par"),
+    putts: sum("putts"),
+    puttHoles: scored.filter(hole => typeof hole.putts === "number").length,
+    chips: sum("chips"), sand: sum("sand"), penalties: sum("penalties"),
+    fairwaysHit: fairways.filter(hole => hole.fairway).length, fairwayChances: fairways.length,
+    greensHit: greens.filter(hole => hole.green).length, greenChances: greens.length
+  };
+}
+
+const holeAt = () => draft.holes[draft.current];
+const say = message => { byId("message").textContent = message; };
+const relative = diff => diff === 0 ? "E" : diff > 0 ? "+" + diff : String(diff);
+
+function makeField(field) {
+  const group = document.createElement("fieldset");
+  const legend = document.createElement("legend");
+  legend.textContent = field.label;
+  group.append(legend);
+  const row = document.createElement("div");
+  row.className = "choice-row";
+  const hasCustom = field.min !== undefined;
+  row.style.setProperty("--choices", field.key === "strokes" ? 5 : field.options.length + Number(hasCustom));
+  group.append(row);
+
+  const choices = field.options.map(value => {
+    const label = typeof value === "boolean" ? (value ? "✓ Yes" : "✕ No") : String(value);
+    const choice = button(label, "choice");
+    row.append(choice);
+    choice.addEventListener("click", () => {
+      holeAt()[field.key] = value;
+      if (custom) custom.hidden = true;
+      updateField();
+      updateDraft();
+    });
+    return [value, choice];
+  });
+
+  let custom, input, other;
+  if (hasCustom) {
+    other = button("Other", "choice");
+    row.append(other);
+    custom = document.createElement("label");
+    custom.className = "custom";
+    custom.append("Exact " + field.label.toLowerCase());
+    input = document.createElement("input");
+    input.type = "number";
+    input.inputMode = "numeric";
+    input.min = field.min;
+    input.step = 1;
+    custom.append(input);
+    group.append(custom);
+    other.addEventListener("click", () => {
+      custom.hidden = !custom.hidden;
+      other.setAttribute("aria-expanded", String(!custom.hidden));
+      if (!custom.hidden) input.focus();
+    });
+    input.addEventListener("input", () => {
+      const value = input.valueAsNumber;
+      holeAt()[field.key] = input.validity.valid && Number.isSafeInteger(value) ? value : null;
+      updateField();
+      updateDraft();
+    });
   }
-  for (var i = rounds.length - 1; i >= 0; i--) {
-    var r = rounds[i];
-    html += "<div class='past'><strong>" + (r.date || "No date") + " - " + (r.course || "Unnamed course") + "</strong><br>" +
-      "Score " + r.score + " (" + showDiff(r.diff) + ") | Fairways " + r.fairwaysHit + "/" + r.fairwayChances +
-      " | Putts " + r.putts + " | Chips " + r.chips + " | Penalties " + r.penalties + " " +
-      "<button class='delete' onclick='deleteRound(" + i + ")'>Delete</button></div>";
+
+  let fairwayNote;
+  if (field.key === "fairway") {
+    fairwayNote = document.createElement("p");
+    fairwayNote.className = "muted";
+    fairwayNote.textContent = "Fairways are tracked on par 4s and par 5s.";
+    group.append(fairwayNote);
   }
-  document.getElementById("past").innerHTML = html;
-  // Average score gives a quick look at improvement
-  if (rounds.length > 1) {
-    var sum = 0;
-    for (var j = 0; j < rounds.length; j++) { sum += rounds[j].score; }
-    document.getElementById("past").innerHTML +=
-      "<p><strong>Average score over " + rounds.length + " rounds:</strong> " + (sum / rounds.length).toFixed(1) + "</p>";
+
+  function updateField() {
+    const value = holeAt()[field.key];
+    const fairwayUnavailable = Boolean(fairwayNote) && holeAt().par === 3;
+    for (const [option, choice] of choices) {
+      choice.disabled = fairwayUnavailable;
+      choice.setAttribute("aria-pressed", String(!fairwayUnavailable && option === value));
+      if (field.key === "strokes") {
+        choice.title = option === holeAt().par ? "Par" : relative(option - holeAt().par) + " vs. par";
+        choice.setAttribute("aria-label", option === holeAt().par ? option + ", par" : String(option));
+      }
+    }
+    if (fairwayNote) fairwayNote.hidden = !fairwayUnavailable;
+    if (other) {
+      other.setAttribute("aria-pressed", String(value != null && !field.options.includes(value)));
+      other.setAttribute("aria-expanded", String(!custom.hidden));
+    }
   }
+
+  return {
+    group,
+    refresh() {
+      if (custom) {
+        const value = holeAt()[field.key];
+        custom.hidden = value == null || field.options.includes(value);
+        input.value = value ?? "";
+      }
+      updateField();
+    },
+    updateField,
+    invalid() { return custom && !custom.hidden && !input.validity.valid ? input : null; }
+  };
+}
+
+const controls = fields.map(makeField);
+byId("groups").append(...controls.map(control => control.group));
+const holeButtons = draft.holes.map((_, index) => {
+  const jump = button(String(index + 1), "hole-link");
+  jump.addEventListener("click", () => goToHole(index));
+  byId("hole-grid").append(jump);
+  return jump;
+});
+
+function updateProgress() {
+  const count = draft.holes.filter(qualifiedStrokes).length;
+  const stats = statsFor(draft.holes);
+  byId("holes-scored").textContent = count + " of " + HOLE_COUNT + " holes scored";
+  byId("progress").value = count;
+  byId("round-score").textContent = count ? stats.score : "—";
+  byId("round-par").textContent = count ? relative(stats.diff) : "—";
+  byId("round-putts").textContent = stats.puttHoles ? stats.putts : "—";
+  for (const [index, holeButton] of holeButtons.entries()) {
+    const scored = qualifiedStrokes(draft.holes[index]);
+    holeButton.dataset.scored = String(scored);
+    holeButton.setAttribute("aria-label", "Hole " + (index + 1) + (scored ? ", score entered" : ""));
+    if (draft.current === index) holeButton.setAttribute("aria-current", "step");
+    else holeButton.removeAttribute("aria-current");
+  }
+}
+
+function updateDraft() {
+  say(store(DRAFT_KEY, draft) ? "" : "Draft could not be saved in this browser.");
+  updateProgress();
+}
+
+function showHole() {
+  byId("hole-title").textContent = "Hole " + (draft.current + 1);
+  byId("par").value = holeAt().par;
+  byId("previous").disabled = draft.current === 0;
+  byId("finish").textContent = draft.current === HOLE_COUNT - 1 ? "Save round" : "Finish hole →";
+  for (const control of controls) control.refresh();
+  updateProgress();
+}
+
+function checkCustomInputs() {
+  const invalid = controls.map(control => control.invalid()).find(Boolean);
+  if (!invalid) return true;
+  invalid.reportValidity();
+  return false;
+}
+
+function goToHole(index) {
+  if (!checkCustomInputs()) return;
+  draft.current = index;
+  showHole();
+  updateDraft();
+  byId("hole-title").focus();
+}
+
+function setUpFields() {
+  byId("course").value = draft.course;
+  byId("date").value = draft.date;
+  showHole();
+}
+
+function clearDraft() {
+  draft = blankRound();
+  setUpFields();
+  updateDraft();
 }
 
 function saveRound() {
-  var msg = document.getElementById("message");
-  var invalidStrokes = document.querySelector("#holes .strokes:invalid");
-  if (invalidStrokes) {
-    var hole = invalidStrokes.closest("tr").cells[0].textContent;
-    msg.textContent = "Enter a whole number of strokes (at least 1) for hole " + hole + " before saving.";
-    invalidStrokes.focus();
+  if (!checkCustomInputs()) return;
+  const missing = draft.holes.findIndex(hole => !qualifiedStrokes(hole));
+  if (missing !== -1) {
+    goToHole(missing);
+    say("Enter strokes for hole " + (missing + 1) + " before saving this round.");
     return;
   }
-  var s = getStats();
-  s.course = document.getElementById("course").value;
-  s.date = document.getElementById("date").value;
-  var rounds = loadRounds();
-  rounds.push(s);
-  msg.textContent = storeRounds(rounds) ? "Round saved!" : "Could not save. Your browser may be blocking storage.";
-  showPast();
-}
-
-function deleteRound(index) {
-  var rounds = loadRounds();
-  rounds.splice(index, 1);
-  storeRounds(rounds);
-  showPast();
-}
-
-function newRound() {
-  var boxes = document.querySelectorAll("#holes input");
-  for (var i = 0; i < boxes.length; i++) {
-    if (boxes[i].type === "checkbox") { boxes[i].checked = false; }
-    else if (boxes[i].className === "par") { boxes[i].value = 4; }
-    else { boxes[i].value = ""; }
+  const rounds = loadRounds();
+  const round = {
+    ...statsFor(draft.holes), id: draft.id, course: draft.course.trim(), date: draft.date,
+    holes: draft.holes
+  };
+  if (!rounds.some(saved => saved.id === round.id) && !store(HISTORY_KEY, [...rounds, round])) {
+    say("Could not save the round. Your browser may be blocking storage.");
+    return;
   }
-  document.getElementById("course").value = "";
-  document.getElementById("message").textContent = "";
-  updateTotals();
+  clearDraft();
+  showHistory();
+  say("Round saved. Find it in Round history.");
+  byId("hole-title").focus();
 }
 
-document.getElementById("holes").addEventListener("input", updateTotals);
-document.getElementById("saveBtn").addEventListener("click", saveRound);
-document.getElementById("newBtn").addEventListener("click", newRound);
-updateTotals();
-showPast();
+function percentage(hit, chances) {
+  return chances > 0 ? Math.round(100 * hit / chances) : null;
+}
+
+function trendValue(round, metric) {
+  if (metric === "fairways") return percentage(round.fairwaysHit, round.fairwayChances);
+  if (metric === "greens") return percentage(round.greensHit, round.greenChances);
+  if (metric === "putts" && round.puttHoles !== undefined && round.puttHoles !== HOLE_COUNT) return null;
+  return round[metric];
+}
+
+function showTrend(rounds) {
+  const metric = byId("metric").value;
+  const isRate = metric === "fairways" || metric === "greens";
+  const lastRounds = rounds.map((round, index) => ({ round, index, value: trendValue(round, metric) }))
+    .filter(entry => Number.isFinite(entry.value)).slice(-8);
+  const caption = byId("trend-caption");
+  caption.textContent = lastRounds.length ? "Recent saved rounds for this stat, oldest first." :
+    rounds.length ? "No rounds with this stat yet." : "Save a round to see your stats here.";
+  const max = isRate ? 100 : Math.max(1, ...lastRounds.map(entry => entry.value));
+  const bars = lastRounds.map(({ round, index, value }) => {
+    const item = document.createElement("li");
+    const label = document.createElement("span");
+    label.className = "trend-label";
+    label.textContent = round.date || "Round " + (index + 1);
+    label.title = round.course ? label.textContent + " · " + round.course : label.textContent;
+    const track = document.createElement("span");
+    track.className = "track";
+    track.setAttribute("aria-hidden", "true");
+    const bar = document.createElement("span");
+    bar.className = "bar";
+    bar.style.width = (100 * value / max) + "%";
+    track.append(bar);
+    const text = document.createElement("span");
+    text.className = "trend-value";
+    text.textContent = value + (isRate ? "%" : "");
+    item.append(label, track, text);
+    return item;
+  });
+  byId("trend").replaceChildren(...bars);
+}
+
+function showHistory() {
+  const rounds = loadRounds();
+  const scores = rounds.map(round => round.score).filter(Number.isFinite);
+  byId("history-summary").hidden = scores.length === 0;
+  if (scores.length) {
+    byId("round-count").textContent = scores.length;
+    byId("round-average").textContent = (scores.reduce((sum, score) => sum + score, 0) / scores.length).toFixed(1);
+    byId("round-best").textContent = Math.min(...scores);
+  }
+  showTrend(rounds);
+  const freshHistory = rounds.map((round, index) => {
+    const entry = document.createElement("article");
+    const heading = document.createElement("h3");
+    const top = document.createElement("div");
+    const summary = document.createElement("p");
+    const details = document.createElement("p");
+    entry.className = "past-round";
+    top.className = "past-row-head";
+    summary.className = "muted";
+    details.className = "past-stats";
+    heading.textContent = round.course || "Unnamed course";
+    summary.textContent = (round.date || "No date") + " · Score " + round.score + " (" + relative(round.diff) + ")";
+    const stats = [];
+    if (round.puttHoles !== 0) {
+      stats.push("Putts " + round.putts + (round.puttHoles && round.puttHoles < HOLE_COUNT ? " (" + round.puttHoles + " holes)" : ""));
+    }
+    if (round.fairwayChances) stats.push("Fairways " + round.fairwaysHit + "/" + round.fairwayChances);
+    if (round.greenChances) stats.push("Greens " + round.greensHit + "/" + round.greenChances);
+    stats.push("Chips " + round.chips);
+    if (Number.isFinite(round.sand)) stats.push("Sand " + round.sand);
+    stats.push("Penalties " + round.penalties);
+    details.textContent = stats.join(" · ");
+    const remove = button("Delete", "delete");
+    remove.setAttribute("aria-label", "Delete round " + (index + 1) + ": " + heading.textContent);
+    remove.addEventListener("click", () => {
+      if (!confirm("Delete this saved round?")) return;
+      const latest = loadRounds();
+      const removeIndex = round.id ? latest.findIndex(saved => saved.id === round.id) : index;
+      if (removeIndex < 0 || !latest[removeIndex]) return;
+      latest.splice(removeIndex, 1);
+      if (store(HISTORY_KEY, latest)) showHistory();
+      else say("Could not delete the saved round.");
+    });
+    top.append(heading, remove);
+    entry.append(top, summary, details);
+    return entry;
+  }).reverse();
+  byId("history").replaceChildren(...freshHistory);
+}
+
+for (const key of ["course", "date"]) {
+  byId(key).addEventListener("input", event => {
+    draft[key] = event.target.value;
+    updateDraft();
+  });
+}
+byId("par").addEventListener("change", event => {
+  holeAt().par = Number(event.target.value);
+  controls.forEach(control => control.updateField());
+  updateDraft();
+});
+byId("previous").addEventListener("click", () => goToHole(draft.current - 1));
+byId("finish").addEventListener("click", () => {
+  if (!checkCustomInputs()) return;
+  if (!qualifiedStrokes(holeAt())) {
+    say("Choose a stroke count for this hole.");
+    controls[0].group.querySelector("button").focus();
+  } else if (draft.current === HOLE_COUNT - 1) {
+    saveRound();
+  } else {
+    goToHole(draft.current + 1);
+  }
+});
+byId("save").addEventListener("click", saveRound);
+byId("new-round").addEventListener("click", () => {
+  const hasDraft = draft.course || draft.date || draft.holes.some(hole =>
+    Object.keys(hole).length > 1 || hole.par !== 4);
+  if (!hasDraft || confirm("Clear the current scorecard and start over?")) {
+    clearDraft();
+    byId("hole-title").focus();
+  }
+});
+byId("metric").addEventListener("change", () => showTrend(loadRounds()));
+window.addEventListener("storage", event => {
+  if (event.key === HISTORY_KEY) showHistory();
+});
+setUpFields();
+showHistory();
 </script>
 </body>
 </html>
