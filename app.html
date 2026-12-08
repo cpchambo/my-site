@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golf Strokes Tracker</title>
+<style>
+body { font-family: Verdana, Geneva, sans-serif; background: #e9f1f5; color: #12332e; margin: 0; padding: 20px; }
+.box { max-width: 800px; margin: 0 auto; }
+h1, h2 { font-family: Georgia, serif; }
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; background: #fff; width: 100%; }
+th { background: #12332e; color: #f2f6f8; padding: 8px; }
+td { padding: 4px 8px; text-align: center; border-bottom: 1px solid #c9d8de; }
+input[type=number] { width: 55px; padding: 4px; }
+.info input { padding: 5px; margin-right: 10px; }
+.totals { background: #12332e; color: #f2f6f8; padding: 14px 18px; margin-top: 16px; }
+button { background: #2c6e8f; color: #fff; border: 0; padding: 8px 14px; font-size: 1em; cursor: pointer; border-radius: 4px; margin-right: 6px; }
+button.delete { background: #8f2c2c; padding: 4px 8px; }
+.past { background: #fff; border-left: 6px solid #2c6e8f; padding: 10px 14px; margin: 8px 0; }
+a { color: #1d5a78; }
+</style>
+</head>
+<body>
+<div class="box">
+<h1>Golf Strokes Tracker</h1>
+<p>Enter each hole as you play, then save the round. Fairway only counts on par 4s and par 5s.</p>
+
+<div class="info">
+  <label>Course: <input type="text" id="course" placeholder="Course name"></label>
+  <label>Date: <input type="date" id="date"></label>
+</div>
+<br>
+
+<div class="tablewrap">
+<table>
+  <thead>
+    <tr><th>Hole</th><th>Par</th><th>Strokes</th><th>Fairway</th><th>Putts</th><th>Chips</th><th>Penalties</th></tr>
+  </thead>
+  <tbody id="holes"></tbody>
+</table>
+</div>
+
+<div class="totals" id="totals"></div>
+<p>
+  <button id="saveBtn">Save round</button>
+  <button id="newBtn">New round</button>
+  <span id="message"></span>
+</p>
+
+<h2>Past rounds</h2>
+<div id="past"></div>
+<p><a href="scratch.html">Back to my dashboard</a></p>
+</div>
+
+<script>
+// Build the 18 rows of the table
+var body = document.getElementById("holes");
+for (var i = 1; i <= 18; i++) {
+  var row = document.createElement("tr");
+  row.innerHTML =
+    "<td>" + i + "</td>" +
+    "<td><input type='number' class='par' value='4' min='3' max='5'></td>" +
+    "<td><input type='number' class='strokes' min='0'></td>" +
+    "<td><input type='checkbox' class='fairway'></td>" +
+    "<td><input type='number' class='putts' min='0'></td>" +
+    "<td><input type='number' class='chips' min='0'></td>" +
+    "<td><input type='number' class='penalties' min='0'></td>";
+  body.appendChild(row);
+}
+
+// Add up a column of number boxes (empty boxes count as 0)
+function sumOf(className) {
+  var boxes = document.getElementsByClassName(className);
+  var total = 0;
+  for (var i = 0; i < boxes.length; i++) {
+    total += Number(boxes[i].value) || 0;
+  }
+  return total;
+}
+
+// Work out all the totals for the current scorecard
+function getStats() {
+  var pars = document.getElementsByClassName("par");
+  var strokes = document.getElementsByClassName("strokes");
+  var fairways = document.getElementsByClassName("fairway");
+  var parPlayed = 0, hit = 0, chances = 0;
+  for (var i = 0; i < 18; i++) {
+    // Only count par for holes where I entered strokes, so score vs par stays fair mid-round
+    if (strokes[i].value !== "") { parPlayed += Number(pars[i].value); }
+    if (Number(pars[i].value) >= 4) { chances++; }
+    if (fairways[i].checked && Number(pars[i].value) >= 4) { hit++; }
+  }
+  var total = sumOf("strokes");
+  return {
+    score: total, diff: total - parPlayed, fairwaysHit: hit, fairwayChances: chances,
+    putts: sumOf("putts"), chips: sumOf("chips"), penalties: sumOf("penalties")
+  };
+}
+
+function showDiff(d) { return d > 0 ? "+" + d : d; }
+
+function updateTotals() {
+  var s = getStats();
+  document.getElementById("totals").innerHTML =
+    "<strong>Score:</strong> " + s.score + " (" + showDiff(s.diff) + " vs par)<br>" +
+    "<strong>Fairways:</strong> " + s.fairwaysHit + " of " + s.fairwayChances + "<br>" +
+    "<strong>Putts:</strong> " + s.putts + " | " +
+    "<strong>Chips:</strong> " + s.chips + " | " +
+    "<strong>Penalties:</strong> " + s.penalties;
+}
+
+// ---- Saving past rounds in the browser (localStorage) ----
+function loadRounds() {
+  try {
+    return JSON.parse(localStorage.getItem("golfRounds")) || [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function storeRounds(rounds) {
+  try {
+    localStorage.setItem("golfRounds", JSON.stringify(rounds));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function showPast() {
+  var rounds = loadRounds();
+  var html = "";
+  if (rounds.length === 0) {
+    html = "<p>No saved rounds yet. Finish a round and press Save round.</p>";
+  }
+  for (var i = rounds.length - 1; i >= 0; i--) {
+    var r = rounds[i];
+    html += "<div class='past'><strong>" + (r.date || "No date") + " - " + (r.course || "Unnamed course") + "</strong><br>" +
+      "Score " + r.score + " (" + showDiff(r.diff) + ") | Fairways " + r.fairwaysHit + "/" + r.fairwayChances +
+      " | Putts " + r.putts + " | Chips " + r.chips + " | Penalties " + r.penalties + " " +
+      "<button class='delete' onclick='deleteRound(" + i + ")'>Delete</button></div>";
+  }
+  document.getElementById("past").innerHTML = html;
+  // Average score gives a quick look at improvement
+  if (rounds.length > 1) {
+    var sum = 0;
+    for (var j = 0; j < rounds.length; j++) { sum += rounds[j].score; }
+    document.getElementById("past").innerHTML +=
+      "<p><strong>Average score over " + rounds.length + " rounds:</strong> " + (sum / rounds.length).toFixed(1) + "</p>";
+  }
+}
+
+function saveRound() {
+  var s = getStats();
+  var msg = document.getElementById("message");
+  if (s.score === 0) { msg.textContent = "Enter some strokes before saving."; return; }
+  s.course = document.getElementById("course").value;
+  s.date = document.getElementById("date").value;
+  var rounds = loadRounds();
+  rounds.push(s);
+  msg.textContent = storeRounds(rounds) ? "Round saved!" : "Could not save. Your browser may be blocking storage.";
+  showPast();
+}
+
+function deleteRound(index) {
+  var rounds = loadRounds();
+  rounds.splice(index, 1);
+  storeRounds(rounds);
+  showPast();
+}
+
+function newRound() {
+  var boxes = document.querySelectorAll("#holes input");
+  for (var i = 0; i < boxes.length; i++) {
+    if (boxes[i].type === "checkbox") { boxes[i].checked = false; }
+    else if (boxes[i].className === "par") { boxes[i].value = 4; }
+    else { boxes[i].value = ""; }
+  }
+  document.getElementById("course").value = "";
+  document.getElementById("message").textContent = "";
+  updateTotals();
+}
+
+document.getElementById("holes").addEventListener("input", updateTotals);
+document.getElementById("saveBtn").addEventListener("click", saveRound);
+document.getElementById("newBtn").addEventListener("click", newRound);
+updateTotals();
+showPast();
+</script>
+</body>
+</html>
