@@ -64,12 +64,12 @@ fieldset { margin: 0; padding: 0; min-width: 0; border: 0; }
 legend { padding: 0; font-weight: bold; font-size: .94rem; margin-bottom: .35rem; }
 .choice-row { display: grid; grid-template-columns: repeat(var(--choices, 2), minmax(0, 1fr)); gap: .35rem; }
 .count-choices { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(3.6rem, 1.15fr); }
-.groups > fieldset:first-child .choice { font-size: 1.05rem; }
+.groups > fieldset:first-child .choice:not(.other-choice) { font-size: 1.05rem; }
 .choice, .hole-link, .action {
   border: 1px solid #b7cdc5; border-radius: .5rem; color: var(--ink); background: var(--mint);
   padding: .35rem; font-weight: bold;
 }
-.choice.other-choice { font-size: .8rem; }
+.choice.other-choice { font-size: .8rem; padding-inline: .15rem; }
 .choice[aria-pressed="true"] {
   color: var(--paper); background: var(--ink); border-color: var(--ink);
 }
