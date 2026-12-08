@@ -1,26 +1,86 @@
-/* Use the Life Dashboard palette with the Bootstrap résumé layout. */
 :root {
   --bs-body-bg: #e9f1f5;
   --bs-body-color: #12332e;
-  --bs-primary: #2c6e8f;
-  --bs-primary-rgb: 44, 110, 143;
+  --bs-body-font-family: Verdana, Geneva, sans-serif;
   --bs-link-color: #1d5a78;
-  --bs-link-hover-color: #12332e;
 }
 
-body, h1, h2, h3 {
+body {
+  padding: 0;
   color: var(--bs-body-color);
 }
 
-#sideNav {
-  --bs-primary-rgb: 18, 51, 46;
-  --bs-navbar-color: #f2f6f8;
-  --bs-navbar-hover-color: #f4c542;
-  --bs-navbar-active-color: #f4c542;
+.resume-nav {
+  background-color: #12332e;
+  padding-block: 0.75rem;
 }
 
-#sideNav a:focus-visible,
-#sideNav .navbar-toggler:focus-visible {
+.resume-nav a {
+  color: #f2f6f8;
+  font-weight: 700;
+}
+
+.resume-nav a:hover,
+.resume-nav a:focus-visible {
+  color: #f4c542;
+}
+
+.resume-nav a:focus-visible {
   outline: 2px solid #f4c542;
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+
+.resume-sheet,
+.resume-nav .container {
+  width: calc(100% - 2rem);
+  max-width: 58rem;
+}
+
+.resume-sheet {
+  margin-block: clamp(1rem, 3vw, 2rem);
+  padding: clamp(1rem, 4vw, 2.5rem);
+  background-color: #fff;
+  border-left: 6px solid #2c6e8f;
+}
+
+.resume-sheet h1,
+.resume-sheet h2,
+.resume-sheet h3 {
+  color: var(--bs-body-color);
+  text-transform: none;
+}
+
+.resume-sheet h1,
+.resume-sheet h2 {
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.resume-sheet h1 {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.1;
+}
+
+.resume-sheet h2 {
+  font-size: 1.3rem;
+}
+
+.resume-sheet h3 {
+  font-family: inherit;
+  font-size: 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.resume-block {
+  border-top: 1px solid #c9d8de;
+  padding-top: 0.75rem;
+  margin-top: 1rem;
+}
+
+.resume-block ul {
+  padding-left: 1.25rem;
+}
+
+.resume-detail {
+  color: #1d5a78;
+  font-size: 0.9rem;
 }
