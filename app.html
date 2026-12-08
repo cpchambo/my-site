@@ -35,9 +35,9 @@ button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .48; }
 :focus-visible { outline: 3px solid #2c6e8f; outline-offset: 3px; }
 .shell { width: min(100% - 2rem, 68rem); margin-inline: auto; }
-.masthead { background: linear-gradient(115deg, var(--ink), #19473e); color: var(--paper); padding: .4rem 0 1.4rem; }
-.masthead a { color: var(--gold); display: inline-flex; align-items: center; min-height: 44px; margin-bottom: .35rem; font-size: .875rem; font-weight: bold; }
-.masthead a:hover { color: var(--paper); }
+.masthead { background: linear-gradient(115deg, var(--ink), #19473e); color: var(--paper); padding: .9rem 0 1.4rem; }
+.masthead a { color: var(--paper); display: inline-flex; align-items: center; min-height: 44px; margin-bottom: .55rem; padding-inline: .75rem; border: 1px solid rgb(255 255 255 / 26%); border-radius: .5rem; font-size: .875rem; font-weight: bold; text-decoration: none; }
+.masthead a:hover { background: rgb(255 255 255 / 13%); }
 .masthead a:focus-visible { outline-color: var(--gold); }
 .layout { display: grid; align-items: start; gap: 1rem; padding-block: 1rem 2rem; }
 .card { border: 1px solid var(--line); border-radius: .9rem; background: var(--paper); padding: clamp(1rem, 3vw, 1.5rem); min-width: 0; box-shadow: 0 8px 24px rgb(18 51 46 / 7%); }
@@ -55,21 +55,27 @@ input, select { width: 100%; min-width: 0; border: 1px solid #a2b7b0; border-rad
 .hole-head h2 { margin-bottom: .2rem; }
 .hole-head label { display: flex; gap: .5rem; align-items: center; font-weight: bold; }
 .hole-head select { width: auto; min-width: 4.6rem; }
-.progress { display: block; width: 100%; height: .45rem; accent-color: var(--accent); margin-bottom: .8rem; }
+.progress { appearance: none; display: block; width: 100%; height: .45rem; border: 0; border-radius: 999px; overflow: hidden; background: var(--mist); accent-color: var(--accent); margin-bottom: .8rem; }
+.progress::-webkit-progress-bar { background: var(--mist); }
+.progress::-webkit-progress-value { background: var(--accent); }
+.progress::-moz-progress-bar { background: var(--accent); }
 .groups { display: grid; gap: .8rem; }
 fieldset { margin: 0; padding: 0; min-width: 0; border: 0; }
 legend { padding: 0; font-weight: bold; font-size: .94rem; margin-bottom: .35rem; }
 .choice-row { display: grid; grid-template-columns: repeat(var(--choices, 2), minmax(0, 1fr)); gap: .35rem; }
+.count-choices { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(3.6rem, 1.15fr); }
 .groups > fieldset:first-child .choice { font-size: 1.05rem; }
-.groups > fieldset:first-child .choice:last-child { font-size: .875rem; }
 .choice, .hole-link, .action {
   border: 1px solid #b7cdc5; border-radius: .5rem; color: var(--ink); background: var(--mint);
   padding: .35rem; font-weight: bold;
 }
-.choice[aria-pressed="true"], .hole-link[aria-current="step"] {
+.choice.other-choice { font-size: .8rem; }
+.choice[aria-pressed="true"] {
   color: var(--paper); background: var(--ink); border-color: var(--ink);
 }
-.choice:hover:not([aria-pressed="true"]):not(:disabled), .hole-link:hover:not([aria-current]) { border-color: var(--accent); background: #e0edf2; }
+@media (hover: hover) {
+  .choice:hover:not([aria-pressed="true"]):not(:disabled), .hole-link:hover:not([aria-current]) { border-color: var(--accent); }
+}
 .custom { display: flex; gap: .6rem; align-items: center; margin-top: .4rem; font-size: .83rem; }
 .custom input { width: 7rem; }
 .hole-actions { margin-top: 1rem; }
@@ -83,6 +89,7 @@ legend { padding: 0; font-weight: bold; font-size: .94rem; margin-bottom: .35rem
 .stat-grid dd { font-size: 1.25rem; font-weight: bold; font-variant-numeric: tabular-nums; }
 .hole-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .3rem; margin-top: .8rem; }
 .hole-link { background: var(--paper); font-size: .83rem; }
+.hole-link[aria-current="step"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
 .hole-link[data-scored="true"]:not([aria-current]) { background: var(--mint); }
 .hole-link[data-scored="true"]::after { content: " ✓"; }
 .history-head { align-items: start; }
@@ -276,6 +283,7 @@ function makeField(field) {
   const row = document.createElement("div");
   row.className = "choice-row";
   const hasCustom = field.min !== undefined;
+  if (hasCustom && field.key !== "strokes") row.classList.add("count-choices");
   row.style.setProperty("--choices", field.key === "strokes" ? 5 : field.options.length + Number(hasCustom));
   group.append(row);
 
@@ -294,7 +302,7 @@ function makeField(field) {
 
   let custom, input, other;
   if (hasCustom) {
-    other = button("Other", "choice");
+    other = button("Other", "choice other-choice");
     row.append(other);
     custom = document.createElement("label");
     custom.className = "custom";
