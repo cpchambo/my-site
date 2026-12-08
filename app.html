@@ -35,11 +35,13 @@ button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .48; }
 :focus-visible { outline: 3px solid #2c6e8f; outline-offset: 3px; }
 .shell { width: min(100% - 2rem, 68rem); margin-inline: auto; }
-.masthead { background: var(--ink); color: var(--paper); padding: 1rem 0 1.5rem; }
-.masthead a { color: var(--gold); display: inline-block; margin-bottom: .75rem; }
+.masthead { background: linear-gradient(115deg, var(--ink), #19473e); color: var(--paper); padding: .4rem 0 1.4rem; }
+.masthead a { color: var(--gold); display: inline-flex; align-items: center; min-height: 44px; margin-bottom: .35rem; font-size: .875rem; font-weight: bold; }
+.masthead a:hover { color: var(--paper); }
 .masthead a:focus-visible { outline-color: var(--gold); }
 .layout { display: grid; align-items: start; gap: 1rem; padding-block: 1rem 2rem; }
-.card { border: 1px solid var(--line); border-radius: .9rem; background: var(--paper); padding: clamp(1rem, 3vw, 1.5rem); min-width: 0; }
+.card { border: 1px solid var(--line); border-radius: .9rem; background: var(--paper); padding: clamp(1rem, 3vw, 1.5rem); min-width: 0; box-shadow: 0 8px 24px rgb(18 51 46 / 7%); }
+.layout > .card { border-top: 4px solid #2c6e8f; }
 .sidebar { display: grid; gap: 1rem; min-width: 0; }
 .round-fields, .hole-head, .hole-actions, .history-head, .past-row-head {
   display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
@@ -58,6 +60,8 @@ input, select { width: 100%; min-width: 0; border: 1px solid #a2b7b0; border-rad
 fieldset { margin: 0; padding: 0; min-width: 0; border: 0; }
 legend { padding: 0; font-weight: bold; font-size: .94rem; margin-bottom: .35rem; }
 .choice-row { display: grid; grid-template-columns: repeat(var(--choices, 2), minmax(0, 1fr)); gap: .35rem; }
+.groups > fieldset:first-child .choice { font-size: 1.05rem; }
+.groups > fieldset:first-child .choice:last-child { font-size: .875rem; }
 .choice, .hole-link, .action {
   border: 1px solid #b7cdc5; border-radius: .5rem; color: var(--ink); background: var(--mint);
   padding: .35rem; font-weight: bold;

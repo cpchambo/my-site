@@ -1,28 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calvin's Life Dashboard</title>
-<link rel="stylesheet" href="style.css">
+<title>Life Dashboard</title>
+<link rel="icon" href="assets/img/favicon.ico">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<div class="header" id="top">
-  <h1>Calvin's Life Dashboard</h1>
-  <p>BYU, snow, and a lot of burritos</p>
-</div>
-<div class="nav">
-  <a href="#goals">Goals</a>
-  <a href="#video">Video</a>
-  <a href="#data">Ski Data</a>
-  <a href="app.html">Golf Tracker</a>
-  <a href="index.html">Résumé</a>
-</div>
+<header class="header" id="top">
+  <div class="page-width">
+    <h1>Life Dashboard</h1>
+    <p>BYU, snow, and a lot of burritos</p>
+    <nav class="nav" aria-label="Dashboard navigation">
+      <a href="#goals">Goals</a>
+      <a href="#video">Video</a>
+      <a href="#data">Ski Data</a>
+      <a class="nav-feature" href="app.html">Golf Tracker</a>
+      <a href="index.html">Résumé</a>
+    </nav>
+  </div>
+</header>
 
-<div class="wrap">
+<main class="wrap page-width">
   <div class="card" id="about">
     <h2>About me</h2>
-    <img src="images/skiing.jpg" alt="Skiing in fresh powder">
+    <img class="photo" src="images/skiing.jpg" alt="Skiing in fresh powder" width="540" height="360">
     <p>I'm from Denver, Colorado, and I go to BYU. I'm married, I have a dog, and I spend winters skiing and summers golfing. I like going to the gym with my buddies.</p>
   </div>
 
@@ -42,13 +45,13 @@
     <p><a href="#top-link">Jump to the bottom of the page</a></p>
   </div>
 
-  <div class="card wide" id="adventures">
+  <div class="card" id="adventures">
     <h2>Adventures</h2>
-    <img src="images/paragliding.jpg" alt="Paragliding over green mountains">
+    <img class="photo" src="images/paragliding.jpg" alt="Paragliding over green mountains" width="1200" height="1050" loading="lazy">
     <p>Paragliding over the mountains. I like trying new things.</p>
   </div>
 
-  <div class="card wide" id="video">
+  <div class="card" id="video">
     <h2>Video of the week</h2>
     <div class="video">
       <iframe src="https://www.youtube.com/embed/orQKfIXMiA8" title="YouTube video" allowfullscreen></iframe>
@@ -60,12 +63,16 @@
     <p>Pick a region like the Rockies and select a resort to see which weeks historically got the most snow.</p>
     <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
     <tableau-viz id="tableau-viz" src="https://public.tableau.com/views/TopSkiResorts/BestWeek" width="100%" height="600" toolbar="bottom" hide-tabs></tableau-viz>
-    <p>Dashboard by <a href="https://public.tableau.com/app/profile/greg.emmerich/viz/TopSkiResorts/BestWeek">Greg Emmerich on Tableau Public</a>.</p>
+    <p class="credit">Dashboard by <a href="https://public.tableau.com/app/profile/greg.emmerich/viz/TopSkiResorts/BestWeek">Greg Emmerich on Tableau Public</a>.</p>
   </div>
-</div>
+</main>
 
-<div class="footer" id="top-link">
-  <p><a href="app.html">Try my Golf Strokes Tracker</a> | <a href="index.html">View my résumé</a> | <a href="#top">Back to top</a></p>
-</div>
+<footer class="footer" id="top-link">
+  <nav class="page-width" aria-label="Footer navigation">
+    <a href="app.html">Try my Golf Strokes Tracker</a>
+    <a href="index.html">View my résumé</a>
+    <a href="#top">Back to top</a>
+  </nav>
+</footer>
 </body>
 </html>
