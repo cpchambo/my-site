@@ -45,7 +45,7 @@ a { color: #1d5a78; }
 <p>
   <button id="saveBtn">Save round</button>
   <button id="newBtn">New round</button>
-  <span id="message"></span>
+  <span id="message" role="status"></span>
 </p>
 
 <h2>Past rounds</h2>
@@ -61,7 +61,7 @@ for (var i = 1; i <= 18; i++) {
   row.innerHTML =
     "<td>" + i + "</td>" +
     "<td><input type='number' class='par' value='4' min='3' max='5'></td>" +
-    "<td><input type='number' class='strokes' min='0'></td>" +
+    "<td><input type='number' class='strokes' min='1' required aria-label='Strokes for hole " + i + "'></td>" +
     "<td><input type='checkbox' class='fairway'></td>" +
     "<td><input type='number' class='putts' min='0'></td>" +
     "<td><input type='number' class='chips' min='0'></td>" +
@@ -152,9 +152,15 @@ function showPast() {
 }
 
 function saveRound() {
-  var s = getStats();
   var msg = document.getElementById("message");
-  if (s.score === 0) { msg.textContent = "Enter some strokes before saving."; return; }
+  var invalidStrokes = document.querySelector("#holes .strokes:invalid");
+  if (invalidStrokes) {
+    var hole = invalidStrokes.closest("tr").cells[0].textContent;
+    msg.textContent = "Enter a whole number of strokes (at least 1) for hole " + hole + " before saving.";
+    invalidStrokes.focus();
+    return;
+  }
+  var s = getStats();
   s.course = document.getElementById("course").value;
   s.date = document.getElementById("date").value;
   var rounds = loadRounds();
