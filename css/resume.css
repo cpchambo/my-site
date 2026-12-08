@@ -1,0 +1,26 @@
+/* Use the Life Dashboard palette with the Bootstrap résumé layout. */
+:root {
+  --bs-body-bg: #e9f1f5;
+  --bs-body-color: #12332e;
+  --bs-primary: #2c6e8f;
+  --bs-primary-rgb: 44, 110, 143;
+  --bs-link-color: #1d5a78;
+  --bs-link-hover-color: #12332e;
+}
+
+body, h1, h2, h3 {
+  color: var(--bs-body-color);
+}
+
+#sideNav {
+  --bs-primary-rgb: 18, 51, 46;
+  --bs-navbar-color: #f2f6f8;
+  --bs-navbar-hover-color: #f4c542;
+  --bs-navbar-active-color: #f4c542;
+}
+
+#sideNav a:focus-visible,
+#sideNav .navbar-toggler:focus-visible {
+  outline: 2px solid #f4c542;
+  outline-offset: 2px;
+}
